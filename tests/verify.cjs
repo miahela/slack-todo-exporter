@@ -140,7 +140,8 @@ function fixture(content, extra = '', tab = false) {
     await page.getByRole('button', { name: 'Collect all shown to-dos', exact: true }).click();
     await page.getByRole('button', { name: 'Pick a to-do', exact: true }).click();
     await page.locator('.task-shell .c-message_kit__blocks').first().hover();
-    assert.equal(await page.locator('.task-shell').first().evaluate(node => node.style.outline), 'rgb(39, 184, 164) solid 3px');
+    // Browsers order the outline shorthand differently, so check each part.
+    assert.deepEqual(await page.locator('.task-shell').first().evaluate(({ style }) => [style.outlineColor, style.outlineStyle, style.outlineWidth]), ['rgb(39, 184, 164)', 'solid', '3px']);
     await page.locator('.task-shell .c-message_kit__blocks').first().click();
     data = await json();
     assert.equal(data.captured_items, 2);
